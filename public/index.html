@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mera Clinic</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    // The opening animation plays once for each visit to the site, not on every page
+    try {
+      if ((location.pathname === "/" || location.pathname === "/dashboard") && !sessionStorage.getItem("introDone")) {
+        document.documentElement.classList.add("intro");
+        sessionStorage.setItem("introDone", "1");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="homepage">
+  <nav>
+    <a class="logo" href="/">Mera<span>Clinic</span></a>
+    <div class="menu">
+      <a href="/doctors">Find Doctors</a>
+      <a href="/register-clinic">Register your clinic</a>
+      <a href="/register?role=patient">Register as Patient</a>
+      <!-- Change this to your clinic's phone number -->
+      <a class="call" href="tel:+920000000000" title="Call us"><svg viewBox="0 0 24 24" fill="#0b2e2b" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.3.2 2.5.57 3.6a1 1 0 01-.25 1z"/></svg></a>
+      <a class="login" href="/login">Login</a>
+    </div>
+  </nav>
+
+  <main class="home">
+    <div class="hello"><span>G</span> Hello, Guest!</div>
+    <h1>Welcome to <em>Mera</em> Clinic</h1>
+    <h2>How can we help you today?</h2>
+
+    <div class="services">
+      <a class="service video" href="/book/online">
+        <div><h3>Video Consultation</h3><p>Talk to a doctor from home</p><b>Book Online Consultation &rarr;</b></div>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="16" width="38" height="32" rx="7" fill="#fff"/><path d="M44 28l14-8v24l-14-8z" fill="#4ade80"/><path d="M25 24v16M17 32h16"/></svg>
+      </a>
+      <a class="service visit" href="/book/clinic">
+        <div><h3>In-clinic Visit</h3><p>Meet your doctor face to face</p><b>Book Physical Appointment &rarr;</b></div>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 56V24L32 9l22 15v32z" fill="#fff"/><path d="M26 56V43h12v13M32 22v12M26 28h12M5 56h54"/></svg>
+      </a>
+    </div>
+
+    <!--TILES-->
+    <div class="tiles">
+      <a class="tile" href="/labs"><div><svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8h16M27 8v18L13 50c-2 4 1 7 5 7h28c4 0 7-3 5-7L37 26V8" fill="#fff"/><path d="M20 40h24l6 11c1 2 0 3-2 3H16c-2 0-3-1-2-3z" fill="#4ade80"/></svg></div><b>Labs</b></a>
+      <a class="tile" href="/medicines"><div><svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 32 32)"><rect x="8" y="21" width="48" height="22" rx="11" fill="#fff"/><path d="M32 21h13a11 11 0 010 22H32z" fill="#4ade80"/></g></svg></div><b>Medicines</b></a>
+      <a class="tile" href="/health-hub"><div><svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 55C16 44 8 35 8 24c0-8 6-13 12-13 5 0 9 3 12 7 3-4 7-7 12-7 6 0 12 5 12 13 0 11-8 20-24 31z" fill="#fff"/><path d="M14 32h10l4-8 7 17 4-9h11"/></svg></div><b>Health Hub</b></a>
+      <a class="tile" href="/surgeries"><div><svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="18" width="44" height="36" rx="7" fill="#fff"/><path d="M24 18v-6h16v6"/><path d="M28 27h8v7h7v8h-7v7h-8v-7h-7v-8h7z" fill="#4ade80"/></svg></div><b>Surgeries</b></a>
+    </div>
+    <!--/TILES-->
+  </main>
+
+  <!--STATS-->
+  <!--DOCTORS-->
+  <div class="hm-band hm-alt"><h2>How it works</h2><div class="hm-steps"><div class="hm-step"><div class="hm-num">1</div><b>Choose your doctor</b><p>Look at the doctors and pick the right specialist.</p></div><div class="hm-step"><div class="hm-num">2</div><b>Book a time</b><p>Select a free time, for a video call or a clinic visit.</p></div><div class="hm-step"><div class="hm-num">3</div><b>Get your prescription</b><p>After the check-up, see it online and print it.</p></div></div></div>
+  <!--SPECS-->
+  <!--REVIEWS-->
+  <div class="hm-band"><h2>Questions</h2><div class="hm-faq"><div class="hm-q"><b>How do I book an appointment?</b><p>Create a free patient account, choose a doctor and pick a free time.</p></div><div class="hm-q"><b>Can I cancel?</b><p>Yes. Cancel at least 2 hours before the appointment.</p></div><div class="hm-q"><b>Is Mera Clinic for emergencies?</b><p>No. In an emergency, go to the nearest hospital.</p></div></div></div>
+  <!--CTA-->
+  <div class="hm-cta"><h2>Ready to see a doctor?</h2><p>Create your free account in one minute.</p><a href="/register?role=patient">Register as Patient</a></div>
+  <!--/CTA-->
+  <footer class="hm-foot">
+    <div><b>Mera Clinic</b><br>Online doctor booking</div>
+    <!-- Change the phone number and email to your clinic's -->
+    <div><b>Contact</b><br>+92 000 0000000<br>care@meraclinic.com</div>
+    <div><b>For the clinic</b><br><a href="/register-clinic">Register your clinic</a><br><a href="/login">Staff Login</a></div>
+  </footer>
+  <footer>Mera Clinic &middot; Student project &middot; Not for medical emergencies</footer>
+  <script>
+    // Lower sections slide in softly when you scroll to them
+    (function () {
+      if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var seen = new IntersectionObserver(function (items) {
+        items.forEach(function (i) { if (i.isIntersecting) { i.target.classList.add("in"); seen.unobserve(i.target); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".hm-stats, .hm-band, .hm-cta, .hm-foot, .hm-dcard, .hm-step, .hm-rev, .hm-faq .hm-q").forEach(function (el, n) {
+        el.classList.add("rv");
+        el.style.transitionDelay = (n % 4) * 0.09 + "s";
+        seen.observe(el);
+      });
+    })();
+  </script>
+</body>
+</html>

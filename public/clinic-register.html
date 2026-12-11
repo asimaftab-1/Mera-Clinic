@@ -21,6 +21,12 @@
           <label>Clinic phone <input name="cphone" maxlength="20" required></label>
         </div>
         <label>Clinic address <input name="address" maxlength="100" required></label>
+        <div class="two">
+          <label>Opens at <input type="time" name="opens" value="09:00" required></label>
+          <label>Closes at <input type="time" name="closes" value="20:00" required></label>
+        </div>
+        <label>Open on</label>
+        <div class="daychips"><label><input type="checkbox" name="days[]" value="1" checked> Mon</label><label><input type="checkbox" name="days[]" value="2" checked> Tue</label><label><input type="checkbox" name="days[]" value="3" checked> Wed</label><label><input type="checkbox" name="days[]" value="4" checked> Thu</label><label><input type="checkbox" name="days[]" value="5" checked> Fri</label><label><input type="checkbox" name="days[]" value="6" checked> Sat</label><label><input type="checkbox" name="days[]" value="0"> Sun</label></div>
         <label>Your full name <input name="name" maxlength="60" required></label>
         <div class="two">
           <label>Email <input type="email" name="email" maxlength="80" required></label>

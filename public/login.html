@@ -18,10 +18,6 @@
         <label>Email <input type="email" name="email" value="<!--EMAIL-->" required></label>
         <label>Password <span class="pwbox"><input type="password" name="password" required><button type="button">Show</button></span></label>
         <a class="forgot" href="/forgot">Forgot password?</a>
-        <label>Security check
-          <div class="caprow"><!--CAPTCHA--></div>
-          <input name="captcha" placeholder="Type the characters you see" autocomplete="off" autocapitalize="characters" maxlength="8" required>
-        </label>
         <button type="submit" class="go">Login</button>
       </form>
       <div class="alt">New here? <a href="/register?role=patient">Register as Patient</a> &nbsp;&middot;&nbsp; <a href="/register-clinic">Register your clinic</a></div>
@@ -36,10 +32,6 @@
         b.textContent = i.type === "password" ? "Show" : "Hide";
       });
     });
-    function newCaptcha() {
-      var img = document.getElementById("capimg"), t = document.getElementById("captoken").value;
-      img.src = "/captcha/" + t + "?new=1&r=" + Math.random();
-    }
   </script>
 </body>
 </html>

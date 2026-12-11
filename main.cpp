@@ -393,7 +393,7 @@ int main(int argc, char** argv) {
     // Guests see the main page; logged-in users go to their own dashboard
     CROW_ROUTE(app, "/")([](const crow::request& req) {
         if (!currentUser(req).empty()) return redirect("/dashboard");
-        return htmlPage(fillHome(readPage("index.html"), {}));
+        return guestHome();
     });
 
     CROW_ROUTE(app, "/style.css")([] {
@@ -461,12 +461,7 @@ int main(int argc, char** argv) {
         const char* p = form.get("password");
         std::string email = e ? e : "", password = p ? p : "";
 
-        // The security check must be right before anything else is looked at
-        const char* ct = form.get("captcha_token");
-        const char* ca = form.get("captcha");
-        if (!checkCaptcha(ct ? ct : "", ca ? ca : ""))
-            return authPage("login.html", "The security characters were wrong. Please try again.", {{"email", email}});
-
+        // No picture check on login: wrong passwords lock the account for a while instead (see lockedMinutes)
         if (int wait = lockedMinutes(email))
             return authPage("login.html", "Too many wrong passwords. This account is locked. Try again in " +
                             std::to_string(wait) + " minute(s).", {{"email", email}});

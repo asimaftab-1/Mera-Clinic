@@ -23,9 +23,9 @@ crow::response clinicReadyPage(const std::string& name) {
 
 // Called after the email code was typed correctly. values: role,name,email,phone,hash,spec,pmdc,status, then clinic,city,cphone,address
 crow::response finishOwner(const std::vector<std::string>& v) {
-    if (v.size() < 12) return message(400, "Error", "Please register again.");
+    if (v.size() < 15) return message(400, "Error", "Please register again.");
     // The clinic row has id 1 only: a second clinic cannot be created, even by two people at the same moment
-    if (query("INSERT OR IGNORE INTO clinic (id,name,city,phone,address) VALUES (1,?1,?2,?3,?4) RETURNING id;", {v[8], v[9], v[10], v[11]}).empty())
+    if (query("INSERT OR IGNORE INTO clinic (id,name,city,phone,address,open_time,close_time,open_days) VALUES (1,?1,?2,?3,?4,?5,?6,?7) RETURNING id;", {v[8], v[9], v[10], v[11], v[12], v[13], v[14]}).empty())
         return message(409, "Clinic already registered", "A clinic is already registered on this website. Please log in instead.");
     int rc = saveUser({"doctor", v[1], v[2], v[3], v[4], v[5], v[6], "active"});
     if (rc != SQLITE_DONE) {
@@ -48,6 +48,83 @@ std::string seatsLine() {
            (free ? " &middot; " + std::to_string(free) + " free" : " &middot; full") + "</p>";
 }
 
+
+// ---------- The page a visitor sees when the website opens ----------
+std::string time12(const std::string& t) {   // "20:00" -> "8:00 PM"
+    if (t.size() < 5) return t;
+    int h = std::atoi(t.substr(0, 2).c_str());
+    return std::to_string(h % 12 == 0 ? 12 : h % 12) + t.substr(2, 3) + (h >= 12 ? " PM" : " AM");
+}
+std::string daysText(const std::string& csv) {   // "1,2,3,4,5,6" -> "Mon - Sat"
+    static const char* nm[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    bool on[7] = {false};
+    for (size_t i = 0; i < csv.size(); i++) if (csv[i] >= '0' && csv[i] <= '6') on[csv[i] - '0'] = true;
+    std::vector<int> order = {1, 2, 3, 4, 5, 6, 0};   // week starts on Monday
+    std::vector<int> picked;
+    for (int d : order) if (on[d]) picked.push_back(d);
+    if (picked.empty()) return "";
+    bool run = true;
+    for (size_t i = 1; i < picked.size(); i++) {
+        int a = picked[i - 1] == 0 ? 7 : picked[i - 1], b = picked[i] == 0 ? 7 : picked[i];
+        if (b != a + 1) run = false;
+    }
+    if (run && picked.size() > 2) return std::string(nm[picked.front()]) + " - " + nm[picked.back()];
+    std::string s;
+    for (int d : picked) s += (s.empty() ? "" : ", ") + std::string(nm[d]);
+    return s;
+}
+
+crow::response setupNeededPage() {
+    return htmlPage(
+        "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
+        "<title>Mera Clinic</title><link rel='stylesheet' href='/style.css'></head><body class='okbody'><main class='okcard'>"
+        "<a class='oklogo' href='/'>Mera<span>Clinic</span></a><div class='cl-big'>&#127973;</div>"
+        "<h1>This website is not set up yet</h1><p class='oksub'>No clinic is registered here. Patients can sign up after the clinic owner has registered the clinic.</p>"
+        "<div class='okbtns'><a class='okbtn' href='/register-clinic'>I am the clinic owner: Register my clinic</a>"
+        "<a class='okbtn o' href='/login'>Staff login</a></div><p class='oknote'>Not the owner? Please come back later.</p></main></body></html>");
+}
+
+crow::response guestHome() {
+    Rows c = clinicRow();
+    if (c.empty()) return setupNeededPage();
+    Rows today = query("SELECT strftime('%w','now','localtime');");
+    std::string wd = today.empty() ? "" : today[0][0];
+    bool openToday = !wd.empty() && ("," + c[0][6] + ",").find("," + wd + ",") != std::string::npos;
+    std::string badge = openToday ? "<span class='cl-live'>&#9679; Open today " + time12(c[0][4]) + " - " + time12(c[0][5]) + "</span>"
+                                  : "<span class='cl-live off'>Closed today</span>";
+    Rows docs = activeDoctors("", 20);
+    std::string cards; int bookable = 0;
+    for (auto& d : docs) {
+        bool slots = !query("SELECT 1 FROM slots s WHERE s.doctor_id=? AND s.removed=0 AND " + isFuture +
+                            " AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.slot_id=s.id AND a.status IN ('requested','confirmed','completed')) LIMIT 1;", {d[0]}).empty();
+        if (slots) bookable++;
+        std::string photo = d[6].empty() ? "<div class='cl-av'>" + safe(std::string(1, d[2].empty() ? 'D' : (char)std::toupper((unsigned char)d[2][0]))) + "</div>"
+                                         : "<img class='cl-ph' src='/photo/" + d[0] + "?v=" + safe(d[6]) + "' alt=''>";
+        cards += "<div class='cl-dc'>" + photo + "<b>" + safe(doctorName(d[2])) + "</b><span>" + safe(d[3]) + "</span>" +
+                 (d[4].empty() ? "" : "<small>" + safe(d[4]) + "</small>") + (d[9].empty() ? "" : "<small>Fee Rs. " + safe(d[9]) + "</small>") +
+                 (slots ? "<a class='btn small' href='/doctors/" + safe(d[1]) + "?mode=clinic'>Book</a>" : "<em>Booking soon</em>") + "</div>";
+    }
+    std::string html =
+        "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
+        "<title>" + safe(c[0][0]) + " - Mera Clinic</title><link rel='stylesheet' href='/style.css'></head><body class='clpage'>"
+        "<nav class='cl-nav'><a class='logo' href='/'>Mera<span>Clinic</span></a><div><a href='#doctors'>Our doctors</a><a href='#contact'>Contact</a>"
+        "<a class='cl-login' href='/login'>Login</a><a class='cl-reg' href='/register'>Register as patient</a></div></nav>"
+        "<header class='cl-hero'>" + badge + "<h1>" + safe(c[0][0]) + "</h1><p>" + safe(c[0][3]) + ", " + safe(c[0][1]) + " &middot; " + safe(c[0][2]) + "</p>"
+        "<a class='btn' href='" + std::string(bookable ? "#doctors" : "/register") + "'>" + (bookable ? "Book an appointment" : "Create your account") + "</a> "
+        "<a class='btn light' href='/login'>Patient login</a></header>"
+        "<section id='doctors' class='cl-sec'><h2>Our doctors</h2>" +
+        (cards.empty() ? "<p class='empty'>Doctors will appear here soon.</p>"
+                       : "<div class='cl-grid'>" + cards + "</div>" + (bookable ? "" : "<p class='empty'>Doctors will start taking bookings soon.</p>")) + "</section>"
+        "<section class='cl-sec'><h2>How booking works</h2><div class='cl-steps'>"
+        "<div><b>1 &middot; Create your account</b><small>Email code, takes one minute</small></div>"
+        "<div><b>2 &middot; Choose a doctor and time</b><small>Clinic visit or video call</small></div>"
+        "<div><b>3 &middot; Come to the clinic</b><small>Your receipt and reminders are in your account</small></div></div></section>"
+        "<section id='contact' class='cl-sec'><h2>Contact</h2><div class='cl-contact'><div><b>Address</b>" + safe(c[0][3]) + ", " + safe(c[0][1]) + "</div>"
+        "<div><b>Phone</b>" + safe(c[0][2]) + "</div><div><b>Hours</b>" + safe(daysText(c[0][6])) + ", " + time12(c[0][4]) + " - " + time12(c[0][5]) + "</div></div></section>"
+        "<footer class='cl-foot'>&copy; " + safe(c[0][0]) + " &middot; Powered by Mera Clinic</footer></body></html>";
+    return htmlPage(html);
+}
+
 void addClinicRoutes(crow::SimpleApp& app) {
     CROW_ROUTE(app, "/register-clinic")([](const crow::request&) {
         if (!clinicName().empty()) return message(403, "Clinic already registered", "A clinic is already registered on this website. Please log in.");
@@ -59,6 +136,12 @@ void addClinicRoutes(crow::SimpleApp& app) {
         for (const char* k : {"clinic", "city", "cphone", "address", "name", "email", "phone", "specialization", "pmdc_no"}) v[k] = field(req, k);
         std::string pw = field(req, "password");
         auto form = req.get_body_params();
+        // opening hours: HH:MM and the days (0 = Sunday ... 6 = Saturday)
+        auto hhmmOk = [](const std::string& t) { return t.size() == 5 && t[2] == ':' && std::isdigit((unsigned char)t[0]) && std::isdigit((unsigned char)t[1]) &&
+                                                      std::isdigit((unsigned char)t[3]) && std::isdigit((unsigned char)t[4]) && t.substr(0, 2) < "24" && t.substr(3, 2) < "60"; };
+        std::string opens = field(req, "opens"), closes = field(req, "closes"), days;
+        v["opens"] = opens; v["closes"] = closes;
+        for (char* raw : form.get_list("days")) { std::string dv = raw ? raw : ""; if (dv.size() == 1 && dv[0] >= '0' && dv[0] <= '6' && days.find(dv) == std::string::npos) days += (days.empty() ? "" : ",") + dv; }
         const char* ct = form.get("captcha_token"); const char* ca = form.get("captcha");
         auto bad = [&](const std::string& e) { return authPage("clinic-register.html", e, v); };
         if (!checkCaptcha(ct ? ct : "", ca ? ca : "")) return bad("The security characters were wrong. Please try again.");
@@ -70,13 +153,15 @@ void addClinicRoutes(crow::SimpleApp& app) {
         if (v["clinic"].size() < 2 || v["city"].size() < 2 || cphone.size() < 7 || v["address"].size() < 3 || v["name"].size() < 2 ||
             v["specialization"].size() < 2 || v["pmdc_no"].size() < 3 || !mailOk || phone.size() < 10 || phone.size() > 15)
             return bad("Please fill every box correctly (valid email and phone number).");
+        if (!hhmmOk(opens) || !hhmmOk(closes) || opens >= closes) return bad("Enter the opening and closing time (closing must be later than opening).");
+        if (days.empty()) return bad("Choose at least one day the clinic is open.");
         if (pw.size() < 8) return bad("Password must have at least 8 characters.");
         if (!query("SELECT id FROM users WHERE email=?1 OR phone=?2;", {email, phone}).empty())
             return bad("This email or phone number is already used.");
         std::string hash = hashPassword(pw);
         if (hash.empty()) return bad("Please try again.");
         return startVerification({"owner", v["name"], email, phone, hash, v["specialization"], v["pmdc_no"], "active",
-                                  v["clinic"], v["city"], cphone, v["address"]});
+                                  v["clinic"], v["city"], cphone, v["address"], opens, closes, days});
     });
 
     // ----- Clinic overview -----

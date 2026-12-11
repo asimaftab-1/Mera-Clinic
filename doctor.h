@@ -236,6 +236,25 @@ std::string plural(const std::string& number, const std::string& one, const std:
 }
 
 // The Dashboard is only an overview. The real work is done on the pages in the side menu.
+// A short "finish setting up" box on the doctor's home until the profile and time slots exist
+std::string setupChecklist(const std::vector<std::string>& user) {
+    bool profile = !profileOf(user[0])[0].empty();
+    bool slots = !query("SELECT 1 FROM slots s WHERE s.doctor_id=? AND s.removed=0 AND " + isFuture + " LIMIT 1;", {user[0]}).empty();
+    bool owner = isOwner(user);
+    bool team = !owner || activeDoctorCount() > 1 || !query("SELECT 1 FROM users WHERE role='receptionist' AND employer_id=? AND status='active';", {user[0]}).empty();
+    if (profile && slots && team) return "";
+    auto item = [](bool done, const std::string& text, const std::string& hint, const std::string& link, const std::string& button) {
+        return "<div class='task'><b class='n" + std::string(done ? " done" : "") + "'>" + (done ? "&#10004;" : "&bull;") + "</b><div class='t'><b>" + text + "</b>" +
+               (hint.empty() || done ? "" : "<br><small>" + hint + "</small>") + "</div>" + (done ? "" : "<a class='btn small' href='" + link + "'>" + button + "</a>") + "</div>";
+    };
+    int done = 1 + (profile ? 1 : 0) + (slots ? 1 : 0) + (owner ? (team ? 1 : 0) : 0), total = owner ? 4 : 3;
+    return box("Finish setting up <small>(" + std::to_string(done) + " of " + std::to_string(total) + " done)</small>",
+        item(true, "Account ready", "", "", "") +
+        item(profile, "Add your fee and profile", "Patients see this when they choose a doctor", "/doctor/profile", "Open profile") +
+        item(slots, "Make your time slots", "Without slots nobody can book you", "/doctor/slots", "Make slots") +
+        (owner ? item(team, "Add doctors and a receptionist (optional)", "Up to 3 doctors and one receptionist", "/clinic", "My Clinic") : ""));
+}
+
 crow::response doctorHome(const std::vector<std::string>& user) {
     const std::string id = user[0];
     Rows n = query(
@@ -310,13 +329,14 @@ crow::response doctorHome(const std::vector<std::string>& user) {
     }
 
     return doctorPage(user, "/dashboard",
-        "<div class='head'><div><div class='hello'><span>" + initialOf(user[2]) + "</span> " + greeting + "</div><h1>Hello, " + safe(doctorName(user[2])) + "!</h1></div>"
-        "<div class='idc'>Your Doctor ID<b>" + safe(user[4]) + "</b>" + safe(user[5]) + "</div></div>"
+        "<div class='greet'><div><h1>" + greeting.substr(0, greeting.size() - 1) + ", " + safe(doctorName(user[2])) + " &#128075;</h1>"
+        "<p>" + (clinicName().empty() ? std::string() : safe(clinicName()) + " &middot; ") + std::string("You have <b>") + n[0][1] + "</b> patient" + (n[0][1] == "1" ? "" : "s") + " today</p></div>"
+        "<div class='idc'>Your Doctor ID<b>" + safe(user[4]) + "</b>" + safe(user[5]) + "</div></div>" + setupChecklist(user) +
         "<div class='stats'>" +
         statBox("/doctor/requests", n[0][0], "New requests") +
         statBox("/doctor/appointments", n[0][1], "Today's patients") +
         statBox("/doctor/appointments", n[0][2], "Upcoming") +
-        statBox("/doctor/history", n[0][3], "Completed") + "</div>" + receptionistTip(user[0]) + nextBox +
+        statBox("/doctor/history", n[0][3], "Completed") + "</div>" + nextBox +
         "<div class='two'>" + box("Needs your attention", alerts) +
         box("Quick actions", "<div class='quick'><a href='/doctor/slots'>+ Add Slot</a><a href='/doctor/profile'>Edit Profile</a>"
                              "<a href='/doctor/requests'>Requests</a><a href='/doctor/history'>History</a></div>") + "</div>" +

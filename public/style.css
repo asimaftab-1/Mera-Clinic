@@ -519,3 +519,43 @@ html.dark .oktick{box-shadow:0 0 0 10px #134e4a,0 0 0 22px #10302d}
 .doctabs span{font-weight:700;color:#58716e;font-size:13px}
 .doctabs a{padding:7px 14px;border-radius:20px;border:1.5px solid #14b8a6;color:#0f766e;font-size:13px;font-weight:700;text-decoration:none}
 .doctabs a.on{background:#0f766e;color:#fff}
+.daychips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.daychips label{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #14b8a6;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;color:#0f766e;cursor:pointer;margin:0}
+.daychips input{width:auto;margin:0}
+
+/* clinic front page (visitors) */
+.clpage{margin:0;background:#f2f8f6;color:#0b2e2b;font-family:Inter,Segoe UI,Arial,sans-serif}
+.cl-nav{background:#0b2e2b;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;flex-wrap:wrap;gap:10px}
+.cl-nav .logo{color:#fff;font-weight:800;font-size:20px;text-decoration:none}.cl-nav .logo span{color:#4ade80}
+.cl-nav div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.cl-nav a{color:#fff;text-decoration:none;font-size:14px}
+.cl-nav a.cl-login{border:1px solid #ffffff66;border-radius:20px;padding:6px 16px}.cl-nav a.cl-reg{background:#16a34a;border-radius:20px;padding:7px 16px;font-weight:700}
+.cl-hero{background:linear-gradient(135deg,#ccfbf1,#dcfce7);padding:48px 28px 44px}.cl-hero>*{max-width:1000px;margin-left:auto;margin-right:auto}
+.cl-hero h1{font-size:36px;margin:10px auto 6px}.cl-hero p{color:#4b6663;font-size:16px;margin:0 auto 20px}
+.cl-hero .btn{display:inline-block;margin:0 6px 6px 0}
+.cl-live{display:inline-block;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:20px;padding:3px 14px;font-size:13px;font-weight:700}.cl-live.off{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.cl-sec{max-width:1000px;margin:0 auto;padding:26px 28px 6px}.cl-sec h2{margin:0 0 14px}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.cl-dc{background:#fff;border-radius:16px;padding:18px 14px;text-align:center;box-shadow:0 2px 12px #0f766e14;display:flex;flex-direction:column;gap:4px;align-items:center}
+.cl-av{width:62px;height:62px;border-radius:50%;background:#14b8a6;color:#fff;font-weight:800;font-size:24px;line-height:62px}.cl-ph{width:62px;height:62px;border-radius:50%;object-fit:cover}
+.cl-dc span{color:#4b6663;font-size:14px}.cl-dc small{color:#58716e}.cl-dc em{color:#b45309;font-size:13px;font-style:normal;margin-top:6px}.cl-dc .btn{margin-top:8px}
+.cl-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.cl-steps div,.cl-contact div{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px #0f766e10}.cl-steps b,.cl-contact b{display:block;margin-bottom:4px}.cl-steps small{color:#58716e}
+.cl-contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.cl-foot{text-align:center;color:#58716e;font-size:13px;padding:30px 10px}
+.cl-big{font-size:54px;margin:6px 0}
+
+/* doctor greeting banner + setup tasks */
+.greet{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#0f766e,#16a34a);color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.greet h1{margin:0 0 4px;color:#fff}.greet p{margin:0;opacity:.95}.greet .idc{background:#ffffff26;border-radius:12px;padding:8px 14px;font-size:13px}.greet .idc b{display:block;font-size:16px}
+.task{display:flex;align-items:center;gap:12px;background:#f8fcfb;border-radius:12px;padding:10px 14px;margin-bottom:8px;border:1px solid #e3eeec}
+.task b.n{width:30px;height:30px;border-radius:50%;background:#ccfbf1;color:#0f766e;text-align:center;line-height:30px;flex:none}.task b.n.done{background:#dcfce7;color:#15803d}
+.task .t{flex:1}.task small{color:#58716e}
+.cl-hero,.cl-sec,.cl-sec h2,.cl-steps div,.cl-contact div{text-align:left}
+.cl-hero h1{color:#0b2e2b}
+.cl-hero a.btn{display:inline-block;background:linear-gradient(90deg,#0f766e,#16a34a);color:#fff;font-weight:700;border-radius:10px;padding:11px 20px;text-decoration:none;margin:0 8px 8px 0}
+.cl-hero a.btn.light{background:#fff;color:#0f766e;border:1.5px solid #0f766e}
+.cl-dc a.btn{display:inline-block;background:linear-gradient(90deg,#0f766e,#16a34a);color:#fff;font-weight:700;border-radius:10px;padding:8px 22px;text-decoration:none}
+.greet .idc b{color:#fff}
+.cl-hero{padding:48px max(28px,calc((100% - 1000px)/2 + 28px)) 44px}
+.cl-hero>*{max-width:none;margin-left:0;margin-right:0}
+.cl-hero h1{margin:10px 0 6px}.cl-hero p{margin:0 0 20px}

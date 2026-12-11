@@ -12,6 +12,9 @@ void createDeskTables() {
     query("ALTER TABLE users ADD COLUMN is_owner INTEGER NOT NULL DEFAULT 0;");
     query("CREATE TABLE IF NOT EXISTS clinic (id INTEGER PRIMARY KEY CHECK (id=1), name TEXT NOT NULL, city TEXT NOT NULL DEFAULT '',"
           " phone TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')));");
+    query("ALTER TABLE clinic ADD COLUMN open_time TEXT NOT NULL DEFAULT '09:00';");
+    query("ALTER TABLE clinic ADD COLUMN close_time TEXT NOT NULL DEFAULT '20:00';");
+    query("ALTER TABLE clinic ADD COLUMN open_days TEXT NOT NULL DEFAULT '1,2,3,4,5,6';");
     query("ALTER TABLE appointments ADD COLUMN checkin_at TEXT;");
     query("ALTER TABLE appointments ADD COLUMN checkout_at TEXT;");
     query("ALTER TABLE appointments ADD COLUMN walkin INTEGER NOT NULL DEFAULT 0;");

@@ -277,7 +277,7 @@ std::string staffDoctor(const std::vector<std::string>& user) {
     return "";
 }
 // ---------- The clinic (only one per website) ----------
-Rows clinicRow() { return query("SELECT name,city,phone,address FROM clinic WHERE id=1;"); }
+Rows clinicRow() { return query("SELECT name,city,phone,address,open_time,close_time,open_days FROM clinic WHERE id=1;"); }
 std::string clinicName() { Rows c = clinicRow(); return c.empty() ? std::string() : c[0][0]; }
 bool isOwner(const std::vector<std::string>& user) {
     return !user.empty() && user[1] == "doctor" && !query("SELECT 1 FROM users WHERE id=? AND is_owner=1;", {user[0]}).empty();

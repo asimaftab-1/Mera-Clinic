@@ -195,3 +195,24 @@ html.dark .seat.e{background:#0e1720}
 html.dark .muted{color:#99b0ad}
 html.dark .doctabs span{color:#99b0ad}
 html.dark .doctabs a{color:#95f2ea}
+html.dark .daychips label{color:#95f2ea}
+html.dark .clpage{background:#101e19;color:#d6f5f2}
+html.dark .cl-nav a.cl-login{border:1px solid #3d3d3d66}
+html.dark .cl-hero{background:linear-gradient(135deg,#112e28,#0f2818)}
+html.dark .cl-hero p{color:#a3bcb9}
+html.dark .cl-live{background:#0f2818;color:#8cecb0;border:1px solid #0e6c30}
+html.dark .cl-live.off{background:#250e0e;color:#e65858;border-color:#760404}
+html.dark .cl-dc{background:#262626}
+html.dark .cl-dc span{color:#a3bcb9}
+html.dark .cl-dc small{color:#99b0ad}
+html.dark .cl-dc em{color:#f7a05d}
+html.dark .cl-steps div,html.dark .cl-contact div{background:#262626}
+html.dark .cl-steps small{color:#99b0ad}
+html.dark .cl-foot{color:#99b0ad}
+html.dark .greet .idc{background:#26262626}
+html.dark .task{background:#0c1c18;border:1px solid #2e4c47}
+html.dark .task b.n{background:#112e28;color:#95f2ea}
+html.dark .task b.n.done{background:#0f2818;color:#8cecb0}
+html.dark .task small{color:#99b0ad}
+html.dark .cl-hero h1{color:#d6f5f2}
+html.dark .cl-hero a.btn.light{background:#262626;color:#95f2ea}
